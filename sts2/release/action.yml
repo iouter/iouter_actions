@@ -75,15 +75,17 @@ runs:
 
     - name: Upload to Steam Workshop
       if: ${{ inputs.workshop-item-id != '' }}
-      uses: weilbyte/steam-workshop-upload@v1
+      uses: m00nl1ght-dev/steam-workshop-deploy@v4
       with:
-        appid: 2868840
-        itemid: ${{ inputs.workshop-item-id }}
+        username: ${{ env.STEAM_USERNAME }}
+        configVdf: ${{ env.STEAM_CONFIG_VDF }}
+        appId: 2868840
+        publishedFileId: ${{ inputs.workshop-item-id }}
         path: mods_output/${{ inputs.project-name }}
-        changenote: "Release v${{ steps.version.outputs.version }} - See full changelog: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
+        changeNote: "Release v${{ steps.version.outputs.version }} - See full changelog: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
       env:
         STEAM_USERNAME: ${{ env.STEAM_USERNAME }}
-        STEAM_PASSWORD: ${{ env.STEAM_PASSWORD }}
+        STEAM_CONFIG_VDF: ${{ env.STEAM_CONFIG_VDF }}
 
     - name: Package Release Artifacts
       run: |
