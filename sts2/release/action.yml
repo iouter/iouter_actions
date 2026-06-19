@@ -75,7 +75,7 @@ runs:
 
     - name: Upload to Steam Workshop
       if: ${{ inputs.workshop-item-id != '' }}
-      uses: m00nl1ght-dev/steam-workshop-deploy@v4
+      uses: iouter/workshop-deploy@main
       with:
         username: ${{ env.STEAM_USERNAME }}
         configVdf: ${{ env.STEAM_CONFIG_VDF }}
@@ -83,6 +83,7 @@ runs:
         publishedFileId: ${{ inputs.workshop-item-id }}
         path: mods_output/${{ inputs.project-name }}
         changeNote: "Release v${{ steps.version.outputs.version }} - See full changelog: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
+        previewFile: ${{ github.workspace }}/${{ inputs.project-name }}/mod_image.png
       env:
         STEAM_USERNAME: ${{ env.STEAM_USERNAME }}
         STEAM_CONFIG_VDF: ${{ env.STEAM_CONFIG_VDF }}
