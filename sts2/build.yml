@@ -1,0 +1,43 @@
+name: "Build STS2 Mod"
+description: "Build a Slay the Spire 2 mod with formatting check and restore"
+
+inputs:
+  project-name:
+    description: "Name of the .csproj file (without extension), usually the repository name"
+    required: true
+  configuration:
+    description: "Build configuration (e.g., ExportRelease)"
+    required: false
+    default: "ExportRelease"
+  platform:
+    description: "Build platform (e.g., AnyCPU)"
+    required: false
+    default: "AnyCPU"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: "9.0.x"
+
+    - name: Restore Tools
+      run: dotnet tool restore
+      shell: bash
+
+    - name: Check formatting with CSharpier
+      run: dotnet csharpier check .
+      shell: bash
+
+    - name: Restore dependencies
+      run: dotnet restore
+      shell: bash
+
+    - name: Build
+      run: dotnet build ${{ inputs.project-name }}.csproj -c ${{ inputs.configuration }} -p:Platform="${{ inputs.platform }}" --no-restore
+      shell: bash
+
+branding:
+  icon: "sword"
+  color: "orange"
