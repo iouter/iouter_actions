@@ -1,0 +1,107 @@
+name: "Release STS2 Mod"
+description: "Build, package, and create GitHub Release for a Slay the Spire 2 mod"
+
+inputs:
+  project-name:
+    description: "Name of the project"
+    required: true
+  workshop-item-id:
+    description: "Steam Workshop ID (publishedfileid). If not provided, Steam upload is skipped."
+    required: false
+    default: ""
+  configuration:
+    description: "Build configuration (e.g., ExportRelease)"
+    required: false
+    default: "ExportRelease"
+  platform:
+    description: "Build platform (e.g., AnyCPU)"
+    required: false
+    default: "AnyCPU"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: "9.0.x"
+
+    - name: Extract version from tag
+      id: version
+      run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      shell: bash
+
+    - name: Restore Tools
+      run: dotnet tool restore
+      shell: bash
+
+    - name: Check formatting with CSharpier
+      run: dotnet csharpier check .
+      shell: bash
+
+    - name: Restore dependencies
+      run: dotnet restore
+      shell: bash
+
+    - name: Setup Godot
+      uses: chickensoft-games/setup-godot@v2.4.1
+      with:
+        version: 4.5.1
+        use-dotnet: true
+        include-templates: true
+
+    - name: Get Godot executable path
+      id: godot-path
+      run: echo "GODOT_EXE=$(which godot)" >> $GITHUB_OUTPUT
+      shell: bash
+
+    - name: Download and install Spine GDExtension
+      run: |
+        cd ${{ github.workspace }}
+        wget -O spine.zip "https://spine-godot.s3.eu-central-1.amazonaws.com/4.2/4.5.1-stable/spine-godot-extension-4.2-4.5.1-stable.zip"
+        unzip -o spine.zip
+      shell: bash
+
+    - name: Import Godot project
+      run: godot --headless --editor --quit --path . --import
+      shell: bash
+
+    - name: Publish
+      run: dotnet publish ${{ inputs.project-name }}.csproj -c ${{ inputs.configuration }} -p:Platform="${{ inputs.platform }}"
+      env:
+        GodotPath: ${{ steps.godot-path.outputs.GODOT_EXE }}
+        ModsPath: ${{ github.workspace }}/mods_output/
+      shell: bash
+
+    - name: Upload to Steam Workshop
+      if: ${{ inputs.workshop-item-id != '' }}
+      uses: iouter/workshop-deploy@main
+      with:
+        username: ${{ env.STEAM_USERNAME }}
+        configVdf: ${{ env.STEAM_CONFIG_VDF }}
+        appId: 2868840
+        publishedFileId: ${{ inputs.workshop-item-id }}
+        path: mods_output/${{ inputs.project-name }}
+        changeNote: "Release v${{ steps.version.outputs.version }} - See full changelog: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
+        previewFile: ${{ github.workspace }}/${{ inputs.project-name }}/mod_image.png
+      env:
+        STEAM_USERNAME: ${{ env.STEAM_USERNAME }}
+        STEAM_CONFIG_VDF: ${{ env.STEAM_CONFIG_VDF }}
+
+    - name: Package Release Artifacts
+      run: |
+        cd mods_output/${{ inputs.project-name }}
+        zip -r ../../${{ inputs.project-name }}-v${{ steps.version.outputs.version }}.zip .
+      shell: bash
+
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        files: ${{ inputs.project-name }}-v${{ steps.version.outputs.version }}.zip
+        generate_release_notes: true
+        draft: false
+        prerelease: false
+
+branding:
+  icon: "package"
+  color: "green"

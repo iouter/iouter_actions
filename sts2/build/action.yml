@@ -39,5 +39,5 @@ runs:
       shell: bash
 
 branding:
-  icon: "sword"
+  icon: "check"
   color: "orange"
