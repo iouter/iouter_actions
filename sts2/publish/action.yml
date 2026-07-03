@@ -17,6 +17,10 @@ inputs:
     description: "Build platform (e.g., AnyCPU)"
     required: false
     default: "AnyCPU"
+  is-beta:
+    description: "Is the beta version"
+    required: false
+    default: "false"
 
 runs:
   using: "composite"
@@ -84,7 +88,7 @@ runs:
         path: mods_output/${{ inputs.project-name }}
         changeNote: "Release v${{ steps.version.outputs.version }} - See full changelog: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
         previewFile: ${{ github.workspace }}/${{ inputs.project-name }}/mod_image.png
-        isBeta: false
+        isBeta: ${{ inputs.is-beta }}
       env:
         STEAM_USERNAME: ${{ env.STEAM_USERNAME }}
         STEAM_CONFIG_VDF: ${{ env.STEAM_CONFIG_VDF }}
