@@ -1,4 +1,4 @@
-name: "Release STS2 Mod"
+name: "Publish STS2 Mod"
 description: "Build, package, and create GitHub Release for a Slay the Spire 2 mod"
 
 inputs:
@@ -84,6 +84,7 @@ runs:
         path: mods_output/${{ inputs.project-name }}
         changeNote: "Release v${{ steps.version.outputs.version }} - See full changelog: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
         previewFile: ${{ github.workspace }}/${{ inputs.project-name }}/mod_image.png
+        isBeta: false
       env:
         STEAM_USERNAME: ${{ env.STEAM_USERNAME }}
         STEAM_CONFIG_VDF: ${{ env.STEAM_CONFIG_VDF }}
