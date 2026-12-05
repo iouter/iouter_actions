@@ -58,10 +58,6 @@ runs:
         unzip -o spine.zip
       shell: bash
 
-    - name: Import Godot project
-      run: godot --headless --editor --quit --path . --import
-      shell: bash
-
     - name: Publish
       run: dotnet publish ${{ inputs.project-name }}.csproj -c ${{ inputs.configuration }} -p:Platform="${{ inputs.platform }}"
       env:
